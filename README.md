@@ -9,6 +9,8 @@ It answers four questions a campaign manager has every week:
 3. **What do we owe each creator?** Payouts follow the rate, minimum, limit per clip and total budget of the campaign.
 4. **What do we tell the client?** A weekly report, written from a template or by Claude.
 
+**[Open the live demo](https://clippulse-two.vercel.app)**
+
 ![ClipPulse dashboard](docs/screenshot.png)
 
 The artist, creators and numbers in the sample campaign are invented.
