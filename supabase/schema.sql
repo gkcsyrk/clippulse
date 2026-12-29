@@ -16,6 +16,7 @@ create table clips (
   title text not null,
   creator text not null,
   platform text not null check (platform in ('tiktok', 'instagram')),
+  type text not null default 'other' check (type in ('dance', 'pov', 'concert', 'cover', 'other')),
   url text check (url like 'https://%'),
   posted_at timestamptz not null,
   primary key (campaign_id, id)

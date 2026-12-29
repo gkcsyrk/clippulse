@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatCount, formatMoney, formatPercent } from "../lib/format.ts";
+import { formatCount, formatMoney, formatPercent, TYPE_NAMES } from "../lib/format.ts";
 import type { ClipResult, PayoutStatus } from "../lib/metrics.ts";
 import type { Platform } from "../lib/types.ts";
 
@@ -39,7 +39,7 @@ export function ClipTable({ clips }: { clips: ClipResult[] }) {
         <table>
           <thead>
             <tr>
-              <th>Clip</th><th>Platform</th><th className="num">Views</th><th className="num">Last 24h</th>
+              <th>Clip</th><th>Platform</th><th>Type</th><th className="num">Views</th><th className="num">Last 24h</th>
               <th className="num">Engagement</th><th>Status</th><th className="num">Payout</th>
             </tr>
           </thead>
@@ -53,6 +53,7 @@ export function ClipTable({ clips }: { clips: ClipResult[] }) {
                   <span className="muted block">{c.clip.creator}</span>
                 </td>
                 <td>{PLATFORM_NAMES[c.clip.platform]}</td>
+                <td>{TYPE_NAMES[c.clip.type]}</td>
                 <td className="num">{formatCount(c.views)}</td>
                 <td className="num">+{formatCount(c.viewsLastDay)}</td>
                 <td className="num">{formatPercent(c.engagementRate)}</td>

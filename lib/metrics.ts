@@ -1,4 +1,4 @@
-import type { Campaign, Clip, Decisions, PayoutRules, Platform, Snapshot } from "./types.ts";
+import type { Campaign, Clip, Decisions, PayoutRules, Platform, Snapshot, VideoType } from "./types.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -38,10 +38,18 @@ export type CreatorResult = {
   heldCents: number;
 };
 
+export type TypeResult = {
+  type: VideoType;
+  clips: number;
+  medianViews: number;
+  engagementRate: number;
+};
+
 export type Analysis = {
   asOf: string | null;
   clips: ClipResult[];
   creators: CreatorResult[];
+  types: TypeResult[];
   daily: DailyViews[];
   totals: {
     views: number;
@@ -166,6 +174,7 @@ export function analyse(campaign: Campaign, decisions: Decisions = {}): Analysis
     asOf: now > 0 ? new Date(now).toISOString() : null,
     clips: clips.toSorted((a, b) => b.views - a.views),
     creators: groupByCreator(clips),
+    types: compareTypes(clips),
     daily: dailyViews(campaign.clips),
     totals: {
       views,
@@ -191,6 +200,30 @@ function groupByCreator(clips: ClipResult[]): CreatorResult[] {
       heldCents: sum(own, (c) => c.heldCents),
     }))
     .toSorted((a, b) => b.views - a.views);
+}
+
+export function median(values: number[]): number {
+  if (values.length === 0) return 0;
+  const sorted = values.toSorted((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+/**
+ * Which type of video works best, best first.
+ * The median is the middle clip, so one viral hit cannot make a whole type look good.
+ * Flagged clips are left out until someone approves them, because their views may not be real.
+ */
+function compareTypes(clips: ClipResult[]): TypeResult[] {
+  const trusted = clips.filter((c) => c.flags.length === 0 || c.status === "payable");
+  return [...Map.groupBy(trusted, (c) => c.clip.type)]
+    .map(([type, own]) => ({
+      type,
+      clips: own.length,
+      medianViews: median(own.map((c) => c.views)),
+      engagementRate: rate(sum(own, (c) => c.engagementRate * c.views), sum(own, (c) => c.views)),
+    }))
+    .toSorted((a, b) => b.medianViews - a.medianViews);
 }
 
 /** New views per UTC day and platform, including days with no snapshot. */

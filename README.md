@@ -2,12 +2,13 @@
 
 A small dashboard for music clipping campaigns, where creators post short videos with a song and are paid by views.
 
-It answers four questions a campaign manager has every week:
+It answers five questions a campaign manager has every week:
 
 1. **Which clips are taking off?** A clip is a breakout when its views in the last 24 hours are at least double the day before.
 2. **Which views look wrong?** Clips with many views and almost no engagement are held until a person approves or rejects them.
 3. **What do we owe each creator?** Payouts follow the rate, minimum, limit per clip and total budget of the campaign.
-4. **What do we tell the client?** A weekly report, written from a template or by Claude.
+4. **Which type of video works best?** Dance, POV, concert and cover clips are compared by the views of their middle clip.
+5. **What do we tell the client?** A weekly report, written from a template or by Claude.
 
 **[Open the live demo](https://clippulse-two.vercel.app)**
 
@@ -54,6 +55,7 @@ Supabase ──> lib/campaign.ts ─┴─> lib/metrics.ts ──> dashboard
 | Keep all calculations in plain functions in `lib/metrics.ts` | The browser, the server and the tests share the same rules. |
 | Code does the maths, Claude writes the text | Claude receives finished numbers. The app then lists any number in the report that is not in the data. |
 | Flagged clips are held, not rejected | Low engagement is a hint, not proof. Money decisions stay with a person. |
+| Video types are compared by median, not average | One viral hit would make a whole type look good. |
 | Money is stored in whole cents | Decimal numbers add up with small errors. |
 | The database is closed to browsers | Row level security is on with no public access. Only the server has the key. |
 
@@ -71,11 +73,12 @@ The tests cover payouts, the budget limit, suspicious views, breakouts, CSV erro
 - The limits for suspicious views are starting points in `lib/metrics.ts`. They have not been tuned on real campaigns.
 - Approve and reject decisions last until the page is reloaded.
 - There is no login. Do not put a private campaign on a public link.
+- The video type is typed in by hand in the `type` column of the CSV. Clips without one count as "other".
+- With only a few clips per type, the comparison is a hint, not a pattern.
 
 ## Next steps
 
 - Save decisions, with who made them and when.
 - Collect snapshots every day from the platform APIs.
-- Compare clips by type of video, to see which idea works best for a song.
 
 Built with Claude Code.

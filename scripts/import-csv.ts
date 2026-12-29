@@ -23,7 +23,7 @@ async function save(table: string, rows: object[]) {
 
 await save("clips", clips.map((c) => ({
   campaign_id: CAMPAIGN_ID, id: c.id, title: c.title, creator: c.creator,
-  platform: c.platform, url: c.url, posted_at: c.postedAt,
+  platform: c.platform, type: c.type, url: c.url, posted_at: c.postedAt,
 })));
 const snapshots = clips.flatMap((c) => c.snapshots.map((s) => ({
   campaign_id: CAMPAIGN_ID, clip_id: c.id, captured_at: s.capturedAt,

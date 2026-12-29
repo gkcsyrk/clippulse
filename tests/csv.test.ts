@@ -18,6 +18,13 @@ describe("parseClips", () => {
     expect(clips[0].snapshots.map((s) => s.views)).toEqual([100, 200]);
   });
 
+  it("reads the video type, and uses other when the column is missing", () => {
+    const line = row("2026-12-02T00:00:00Z", 1);
+    expect(parseClips(`${HEADER}\n${line}`)[0].type).toBe("other");
+    expect(parseClips(`${HEADER},type\n${line},dance`)[0].type).toBe("dance");
+    expect(() => parseClips(`${HEADER},type\n${line},vlog`)).toThrow("type must be one of: dance");
+  });
+
   it.each([
     ["Missing columns: views", HEADER.replace("views,", "") + "\n" + row("2026-12-02T00:00:00Z", 1)],
     ["Data row 1: views must be a whole number", `${HEADER}\n${row("2026-12-02T00:00:00Z", "12k")}`],

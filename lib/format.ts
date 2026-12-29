@@ -1,3 +1,13 @@
+import type { VideoType } from "./types.ts";
+
+export const TYPE_NAMES: Record<VideoType, string> = {
+  dance: "Dance",
+  pov: "POV",
+  concert: "Concert",
+  cover: "Cover",
+  other: "Other",
+};
+
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const euro = new Intl.NumberFormat("en", { style: "currency", currency: "EUR" });
 

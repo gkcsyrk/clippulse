@@ -8,6 +8,7 @@ import type { Campaign, Decision, Decisions } from "../lib/types.ts";
 import { Attention } from "./Attention.tsx";
 import { ClipTable } from "./ClipTable.tsx";
 import { ReportPanel } from "./ReportPanel.tsx";
+import { TypeTable } from "./TypeTable.tsx";
 import { ViewsChart } from "./ViewsChart.tsx";
 
 type Props = { initial: Campaign; isSample: boolean; aiEnabled: boolean };
@@ -89,6 +90,7 @@ export function Dashboard({ initial, isSample, aiEnabled }: Props) {
 
       <Attention clips={analysis.clips} decisions={decisions} onDecide={decide} />
       <ViewsChart daily={analysis.daily} />
+      <TypeTable types={analysis.types} />
       <ClipTable clips={analysis.clips} />
 
       <section>

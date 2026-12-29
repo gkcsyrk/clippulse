@@ -42,7 +42,7 @@ async function loadFromSupabase(): Promise<Campaign> {
     if (page.error) throw new Error(`Could not load clips: ${page.error.message}`);
     for (const c of page.data) {
       clips.set(c.id, {
-        id: c.id, title: c.title, creator: c.creator, platform: c.platform,
+        id: c.id, title: c.title, creator: c.creator, platform: c.platform, type: c.type,
         url: c.url, postedAt: c.posted_at, snapshots: [],
       });
     }

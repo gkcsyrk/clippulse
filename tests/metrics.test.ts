@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyse, clipEarnings, findFlags } from "../lib/metrics.ts";
+import { analyse, clipEarnings, findFlags, median } from "../lib/metrics.ts";
 import { makeCampaign, makeClip, RULES } from "./helpers.ts";
 
 describe("clipEarnings", () => {
@@ -25,6 +25,14 @@ describe("findFlags", () => {
   });
   it("ignores small clips, where rates are noisy", () => {
     expect(findFlags(makeClip("a", [[2, 9_000, 1]]))).toEqual([]);
+  });
+});
+
+describe("median", () => {
+  it("takes the middle value, or the average of the two in the middle", () => {
+    expect(median([9, 1, 5])).toBe(5);
+    expect(median([1, 3, 5, 100])).toBe(4);
+    expect(median([])).toBe(0);
   });
 });
 
@@ -63,6 +71,22 @@ describe("analyse", () => {
     const { daily, clips } = analyse(makeCampaign([makeClip("a", [[2, 20_000, 2_000], [3, 15_000, 2_000]])]));
     expect(daily.map((d) => d.tiktok)).toEqual([20_000, 0]);
     expect(clips[0].viewsLastDay).toBe(0);
+  });
+
+  it("ranks video types by the middle clip, so one hit does not decide", () => {
+    const { types } = analyse(makeCampaign([
+      makeClip("p1", [[2, 900_000, 90_000]], { type: "pov" }),
+      makeClip("p2", [[2, 2_000, 200]], { type: "pov" }),
+      makeClip("p3", [[2, 3_000, 300]], { type: "pov" }),
+      makeClip("d1", [[2, 20_000, 2_000]], { type: "dance" }),
+    ]));
+    expect(types.map((t) => [t.type, t.clips, t.medianViews])).toEqual([["dance", 1, 20_000], ["pov", 3, 3_000]]);
+  });
+
+  it("leaves flagged clips out of the comparison until they are approved", () => {
+    const campaign = makeCampaign([makeClip("bad", [[2, 50_000, 50]], { type: "cover" })]);
+    expect(analyse(campaign).types).toEqual([]);
+    expect(analyse(campaign, { bad: "approve" }).types).toHaveLength(1);
   });
 
   it("works with no clips", () => {

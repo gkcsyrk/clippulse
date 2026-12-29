@@ -9,7 +9,7 @@ export function makeClip(id: string, history: [number, number, number][], extra:
     views, likes, comments: 0, shares: 0,
   }));
   return {
-    id, title: `Clip ${id}`, creator: "@ana", platform: "tiktok", url: null,
+    id, title: `Clip ${id}`, creator: "@ana", platform: "tiktok", type: "other", url: null,
     postedAt: "2026-12-01T00:00:00Z", snapshots, ...extra,
   };
 }

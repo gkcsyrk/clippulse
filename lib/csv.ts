@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PLATFORMS, type Clip } from "./types.ts";
+import { PLATFORMS, VIDEO_TYPES, type Clip } from "./types.ts";
 
 export const CSV_COLUMNS = [
   "clip_id", "title", "creator", "platform", "url", "posted_at",
@@ -14,6 +14,8 @@ const Row = z.object({
   title: z.string().min(1, "is empty"),
   creator: z.string().min(1, "is empty"),
   platform: z.enum(PLATFORMS, `must be one of: ${PLATFORMS.join(", ")}`),
+  // Optional, so files made before this column existed still open.
+  type: z.enum(["", ...VIDEO_TYPES], `must be one of: ${VIDEO_TYPES.join(", ")}`).default(""),
   url: z.union([z.literal(""), z.url({ protocol: /^https$/, error: "must be an https link" })]),
   posted_at: time,
   captured_at: time,
@@ -77,6 +79,7 @@ export function parseClips(text: string): Clip[] {
       title: r.title,
       creator: r.creator,
       platform: r.platform,
+      type: r.type || "other",
       url: r.url || null,
       postedAt: r.posted_at,
       snapshots: [],
