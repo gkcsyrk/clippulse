@@ -55,7 +55,8 @@ Supabase ──> lib/campaign.ts ─┴─> lib/metrics.ts ──> dashboard
 | Keep all calculations in plain functions in `lib/metrics.ts` | The browser, the server and the tests share the same rules. |
 | Code does the maths, Claude writes the text | Claude receives finished numbers. The app then lists any number in the report that is not in the data. |
 | Flagged clips are held, not rejected | Low engagement is a hint, not proof. Money decisions stay with a person. |
-| Video types are compared by median, not average | One viral hit would make a whole type look good. |
+| Video types are compared by median, not average | One viral hit would make a whole type look good. | 
+| Video types are ranked by views, not engagement | The goal of a song campaign is reach, and creators are paid per view. Engagement is still shown next to it. |
 | Money is stored in whole cents | Decimal numbers add up with small errors. |
 | The database is closed to browsers | Row level security is on with no public access. Only the server has the key. |
 
